@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turmite Texture Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="canvas-container">
+            <h1>Turmite Texture Generator</h1>
+            <canvas id="canvas" width="512" height="512"></canvas>
+            <div class="stats" id="stats">Steps: 0 | FPS: 0</div>
+        </div>
+
+        <div class="controls">
+            <h2>Texture Presets</h2>
+            <div class="preset-grid">
+                <button class="btn-primary preset-btn" onclick="loadPreset('wood')">Wood Grain</button>
+                <button class="btn-primary preset-btn" onclick="loadPreset('stone')">Stone</button>
+                <button class="btn-primary preset-btn" onclick="loadPreset('organic')">Organic</button>
+                <button class="btn-primary preset-btn" onclick="loadPreset('sand')">Sand</button>
+            </div>
+
+            <h2>Simulation Controls</h2>
+            <div class="control-group">
+                <button class="btn-primary" onclick="toggleSimulation()">Start/Pause</button>
+                <button class="btn-danger" onclick="reset()">Reset</button>
+                <button class="btn-secondary" onclick="exportTexture()">Export PNG</button>
+            </div>
+
+            <div class="control-group">
+                <label>Speed: <span class="value-display" id="speedValue">10</span> steps/frame</label>
+                <input type="range" id="speed" min="1" max="3000" value="10" oninput="updateSpeed()">
+            </div>
+
+            <div class="control-group">
+                <label>Number of Turmites: <span class="value-display" id="countValue">5</span></label>
+                <input type="range" id="turmiteCount" min="1" max="20" value="5" onchange="updateTurmiteCount()">
+            </div>
+
+            <h2>Color Scheme</h2>
+            <div class="control-group">
+                <label>Color Palette:</label>
+                <select id="colorScheme" onchange="updateColorScheme()">
+                    <option value="wood">Wood Brown</option>
+                    <option value="stone">Stone Gray</option>
+                    <option value="organic">Organic Green</option>
+                    <option value="sand">Sand Beige</option>
+                    <option value="grayscale">Grayscale</option>
+                    <option value="custom">Custom Colors</option>
+                </select>
+            </div>
+
+            <div id="customColorsGroup" style="display: none;">
+                <div class="control-group">
+                    <label>Custom Colors (5 states):</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 5px; margin-top: 5px;">
+                        <input type="color" id="color0" value="#8b5a2b" onchange="updateCustomColor(0)">
+                        <input type="color" id="color1" value="#a06e3c" onchange="updateCustomColor(1)">
+                        <input type="color" id="color2" value="#b48246" onchange="updateCustomColor(2)">
+                        <input type="color" id="color3" value="#785028" onchange="updateCustomColor(3)">
+                        <input type="color" id="color4" value="#644623" onchange="updateCustomColor(4)">
+                    </div>
+                    <button class="btn-primary" onclick="randomizeColors()" style="margin-top: 10px;">Randomize Colors</button>
+                    <button class="btn-secondary" onclick="saveCustomPalette()" style="margin-top: 5px;">Save as Preset</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Blur/Smoothing: <span class="value-display" id="blurValue">0</span></label>
+                <input type="range" id="blur" min="0" max="5" value="0" oninput="updateBlur()">
+            </div>
+        </div>
+    </div>
+
+    <script src="generator.js"></script>
+</body>
+</html>

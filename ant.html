@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turmite Art Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="centered-layout">
+
+    <div class="container">
+        <canvas id="canvas" width="800" height="600"></canvas>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="steps">0</div>
+                <div class="stat-label">Steps</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="speed">1</div>
+                <div class="stat-label">Speed</div>
+            </div>
+        </div>
+
+        <div class="settings">
+            <div class="setting-group">
+                <label for="speed">Speed (steps/frame):</label>
+                <input type="number" id="speedInput" min="1" max="10000" value="100">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn">Start</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const speedInput = document.getElementById('speedInput');
+        const stepsDisplay = document.getElementById('steps');
+        const speedDisplay = document.getElementById('speed');
+
+        let cellSize = 2;
+        let cols, rows;
+        let grid;
+        let turmite;
+        let running = false;
+        let animationId = null;
+        let steps = 0;
+        let stepsPerFrame = 100;
+
+        const directions = [
+            { dx: 0, dy: -1 },  // North
+            { dx: 1, dy: 0 },   // East
+            { dx: 0, dy: 1 },   // South
+            { dx: -1, dy: 0 }   // West
+        ];
+
+        // Langton's Ant rules
+        const currentRules = {
+            colors: ['#ffffff', '#000000'],
+            rules: [
+                { write: 1, turn: 1, nextState: 0 },  // On white: write black, turn right
+                { write: 0, turn: -1, nextState: 0 }  // On black: write white, turn left
+            ]
+        };
+
+        class Turmite {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.direction = 0;
+                this.state = 0;
+            }
+
+            step() {
+                // Get current cell color
+                const cellColor = grid[this.y][this.x];
+
+                // Get rule for current state and color
+                const rule = currentRules.rules[cellColor];
+
+                // Write new color
+                grid[this.y][this.x] = rule.write;
+
+                // Draw the cell
+                ctx.fillStyle = currentRules.colors[rule.write];
+                ctx.fillRect(this.x * cellSize, this.y * cellSize, cellSize, cellSize);
+
+                // Turn
+                this.direction = (this.direction + rule.turn + 4) % 4;
+
+                // Move forward
+                const dir = directions[this.direction];
+                this.x = (this.x + dir.dx + cols) % cols;
+                this.y = (this.y + dir.dy + rows) % rows;
+
+                // Update state
+                this.state = rule.nextState;
+            }
+        }
+
+        function initGrid() {
+            cols = Math.floor(canvas.width / cellSize);
+            rows = Math.floor(canvas.height / cellSize);
+
+            grid = Array(rows).fill(null).map(() => Array(cols).fill(0));
+            turmite = new Turmite(Math.floor(cols / 2), Math.floor(rows / 2));
+            steps = 0;
+            updateStats();
+
+            // Clear canvas
+            ctx.fillStyle = currentRules.colors[0];
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animate() {
+            if (!running) return;
+
+            for (let i = 0; i < stepsPerFrame; i++) {
+                turmite.step();
+                steps++;
+            }
+
+            updateStats();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function updateStats() {
+            stepsDisplay.textContent = steps.toLocaleString();
+            speedDisplay.textContent = stepsPerFrame.toLocaleString();
+        }
+
+        function start() {
+            if (!running) {
+                running = true;
+                startBtn.disabled = true;
+                stepsPerFrame = parseInt(speedInput.value);
+                animate();
+            }
+        }
+
+        function reset() {
+            running = false;
+            startBtn.disabled = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            initGrid();
+        }
+
+        startBtn.addEventListener('click', start);
+        resetBtn.addEventListener('click', reset);
+
+        speedInput.addEventListener('change', () => {
+            stepsPerFrame = parseInt(speedInput.value);
+        });
+
+        
+        initGrid();
+    </script>
+</body>
+</html>
